@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeAcademy Pro — Learn & Practice Stock Trading</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:#0B0E17;--surface:#111827;--surface2:#1C2333;--surface3:#232F45;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --up:#00D97E;--down:#FF4757;--warn:#FFB300;
+  --blue:#3B8EFF;--purple:#8B5CF6;--cyan:#06C7D0;
+  --text:#E8EDFB;--muted:#7A859E;--muted2:#4A5568;
+  --display:'Space Grotesk',sans-serif;
+  --body:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;line-height:1.6;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;background:rgba(11,14,23,.96);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);height:58px;padding:0 clamp(12px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.nav-logo{font-family:var(--display);font-weight:800;font-size:19px;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:8px;}
+.logo-chip{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;}
+.nav-links{display:flex;gap:20px;list-style:none;}
+.nav-links a{font-size:13px;color:var(--muted);text-decoration:none;font-weight:500;transition:color .18s;}
+.nav-links a:hover{color:var(--blue);}
+.nav-cta{background:var(--blue);color:#fff;font-size:12px;font-weight:600;padding:7px 18px;border-radius:7px;text-decoration:none;transition:opacity .18s;}
+.nav-cta:hover{opacity:.85;}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;border:none;background:none;padding:4px;}
+.burger span{display:block;width:20px;height:1.5px;background:var(--text);}
+.mob-nav{display:none;position:fixed;top:58px;left:0;right:0;z-index:490;background:var(--surface);border-bottom:1px solid var(--border);flex-direction:column;padding:16px clamp(12px,4vw,56px);gap:2px;}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;padding:9px 0;border-bottom:1px solid var(--border);transition:color .18s;}
+.mob-nav a:hover{color:var(--blue);}
+
+/* HERO */
+.hero{padding:clamp(48px,8vw,88px) clamp(12px,4vw,56px) clamp(32px,4vw,48px);background:linear-gradient(160deg,rgba(59,142,255,.07) 0%,transparent 50%),var(--bg);border-bottom:1px solid var(--border);text-align:center;position:relative;overflow:hidden;}
+.hero-glow{position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(59,142,255,.12) 0%,transparent 70%);pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(59,142,255,.1);border:1px solid rgba(59,142,255,.25);border-radius:100px;padding:4px 14px;margin-bottom:22px;font-size:11px;font-weight:600;color:var(--blue);letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono);}
+.live-dot{width:6px;height:6px;background:var(--up);border-radius:50%;animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font-family:var(--display);font-size:clamp(34px,6.5vw,72px);font-weight:800;line-height:.96;letter-spacing:-.03em;margin-bottom:18px;}
+.hero h1 .g{background:linear-gradient(100deg,var(--blue) 0%,var(--cyan) 40%,var(--up) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:clamp(14px,1.6vw,17px);color:var(--muted);max-width:560px;margin:0 auto 28px;font-weight:300;}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.hb-fill{background:var(--blue);color:#fff;padding:11px 26px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;transition:opacity .18s;}
+.hb-fill:hover{opacity:.85;}
+.hb-ghost{border:1px solid var(--border2);color:var(--text);padding:10px 26px;border-radius:8px;font-size:13px;font-weight:500;text-decoration:none;transition:border-color .18s,color .18s;}
+.hb-ghost:hover{border-color:var(--blue);color:var(--blue);}
+
+/* LIVE TICKER */
+.ticker-wrap{background:var(--surface);border-bottom:1px solid var(--border);overflow:hidden;padding:10px 0;}
+.ticker-track{display:inline-flex;gap:0;animation:ticker 35s linear infinite;white-space:nowrap;}
+.ticker-track:hover{animation-play-state:paused;}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick-item{padding:0 28px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;border-right:1px solid var(--border);}
+.tick-sym{font-weight:600;color:var(--text);}
+.tick-price{color:var(--muted);}
+.tick-chg{font-weight:600;font-size:11px;}
+.up{color:var(--up);}
+.down{color:var(--down);}
+
+/* SECTION LAYOUT */
+.section{padding:clamp(36px,5vw,64px) clamp(12px,4vw,56px);}
+.section-head{display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap;}
+.section-head h2{font-family:var(--display);font-size:clamp(18px,2.5vw,26px);font-weight:800;}
+.sh-line{flex:1;height:1px;background:var(--border);min-width:20px;}
+.sh-tag{font-family:var(--mono);font-size:10px;color:var(--blue);border:1px solid rgba(59,142,255,.3);padding:3px 10px;border-radius:4px;white-space:nowrap;}
+
+/* PLATFORM TABS */
+.platform-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+.ptab{padding:7px 16px;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;font-family:var(--body);}
+.ptab:hover{border-color:var(--blue);color:var(--blue);}
+.ptab.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+/* CHART SECTION */
+.chart-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;}
+.chart-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
+.chart-info h3{font-family:var(--display);font-size:20px;font-weight:700;}
+.chart-price{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--text);}
+.chart-change{font-family:var(--mono);font-size:14px;font-weight:600;margin-top:2px;}
+.chart-controls{display:flex;gap:6px;flex-wrap:wrap;}
+.cc-btn{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--mono);}
+.cc-btn:hover,.cc-btn.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.chart-canvas-wrap{position:relative;height:320px;}
+.chart-canvas-wrap canvas{border-radius:8px;}
+
+/* INDICATORS */
+.indicators-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:16px;}
+.ind-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.ind-label{font-size:10px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+.ind-value{font-family:var(--mono);font-size:15px;font-weight:600;}
+
+/* PRACTICE SIMULATOR */
+.sim-panel{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:20px;}
+.sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.sim-balance{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--up);}
+.sim-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+@media(max-width:540px){.sim-controls{grid-template-columns:1fr;}}
+.sim-group label{display:block;font-size:11px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px;}
+.sim-input,.sim-select{width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .18s;}
+.sim-input:focus,.sim-select:focus{border-color:var(--blue);}
+.sim-btns{display:flex;gap:10px;margin-bottom:16px;}
+.sim-buy{flex:1;padding:12px;background:var(--up);color:#000;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .18s;font-family:var(--display);}
+.sim-buy:hover{opacity:.85;}
+.sim-sell{flex:1;padding:12px;background:var(--down);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .18s;font-family:var(--display);}
+.sim-sell:hover{opacity:.85;}
+.trade-log{background:var(--surface2);border-radius:8px;padding:12px;max-height:220px;overflow-y:auto;}
+.trade-log-head{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;font-family:var(--mono);}
+.trade-entry{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px;}
+.trade-entry:last-child{border-bottom:none;}
+.te-sym{font-weight:600;}
+.te-pnl{font-weight:700;}
+
+/* CURRENCY MATRIX */
+.currency-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;}
+.curr-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;transition:border-color .2s,transform .2s;cursor:pointer;}
+.curr-card:hover{border-color:var(--blue);transform:translateY(-2px);}
+.curr-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.curr-pair{font-family:var(--display);font-size:16px;font-weight:700;}
+.curr-flag{font-size:18px;}
+.curr-rate{font-family:var(--mono);font-size:20px;font-weight:700;margin-bottom:4px;}
+.curr-change{font-family:var(--mono);font-size:12px;font-weight:600;}
+.curr-bar{height:3px;border-radius:2px;background:var(--border);margin-top:10px;overflow:hidden;}
+.curr-fill{height:100%;border-radius:2px;background:var(--up);}
+
+/* HINTS GRID */
+.hints-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;}
+.hint-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;position:relative;overflow:hidden;}
+.hint-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--card-accent,var(--blue));}
+.hint-num{font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:8px;}
+.hint-title{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:8px;}
+.hint-text{font-size:12.5px;color:var(--muted);line-height:1.6;}
+.hint-tag{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:10px;padding:2px 9px;border-radius:4px;font-weight:600;}
+
+/* PLATFORM COMPARISON */
+.platform-table{width:100%;border-collapse:collapse;font-size:13px;}
+.platform-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid var(--border);font-family:var(--mono);}
+.platform-table td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.platform-table tr:hover td{background:rgba(59,142,255,.04);}
+.plat-name{font-weight:700;font-family:var(--display);font-size:14px;}
+.plat-name small{display:block;font-size:11px;color:var(--muted);font-family:var(--body);font-weight:400;}
+.check{color:var(--up);font-size:16px;}
+.cross{color:var(--down);font-size:14px;}
+.rating-stars{color:var(--warn);font-size:13px;}
+.fee-pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 9px;border-radius:4px;}
+.fee-low{background:rgba(0,217,126,.1);color:var(--up);}
+.fee-med{background:rgba(255,179,0,.1);color:var(--warn);}
+.fee-high{background:rgba(255,71,87,.1);color:var(--down);}
+
+/* GLOSSARY */
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;}
+.gloss-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:16px;}
+.gloss-term{font-family:var(--display);font-size:14px;font-weight:700;color:var(--blue);margin-bottom:5px;}
+.gloss-def{font-size:12px;color:var(--muted);line-height:1.55;}
+
+/* NEWSLETTER */
+.nl-box{background:linear-gradient(135deg,rgba(59,142,255,.08) 0%,rgba(139,92,246,.05) 100%);border:1px solid rgba(59,142,255,.2);border-radius:14px;padding:clamp(28px,4vw,52px);display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;}
+@media(max-width:640px){.nl-box{grid-template-columns:1fr;}}
+.nl-box h2{font-family:var(--display);font-size:clamp(20px,3vw,30px);font-weight:800;margin-bottom:8px;}
+.nl-box h2 em{font-style:normal;color:var(--blue);}
+.nl-box p{font-size:13px;color:var(--muted);}
+.nl-form{display:flex;flex-direction:column;gap:10px;}
+.nl-input{padding:11px 13px;background:var(--surface);border:1px solid var(--border2);border-radius:7px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s;}
+.nl-input:focus{border-color:var(--blue);}
+.nl-input::placeholder{color:var(--muted2);}
+.nl-btn{padding:12px;background:var(--blue);color:#fff;border:none;border-radius:7px;font-family:var(--display);font-size:14px;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.nl-btn:hover{opacity:.85;}
+
+/* FOOTER */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:36px clamp(12px,4vw,56px);}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:28px;margin-bottom:28px;}
+.footer-col h4{font-family:var(--display);font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text);}
+.footer-col p{font-size:12px;color:var(--muted);line-height:1.7;}
+.footer-col ul{list-style:none;}
+.footer-col ul li{margin-bottom:7px;}
+.footer-col ul li a{color:var(--muted);text-decoration:none;font-size:12px;transition:color .18s;}
+.footer-col ul li a:hover{color:var(--blue);}
+.footer-bottom{border-top:1px solid var(--border);padding-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.footer-bottom p{font-size:11px;color:var(--muted2);}
+.disclaimer{font-size:10px;color:var(--muted2);margin-top:12px;padding:10px;background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.15);border-radius:6px;line-height:1.5;}
+
+/* RESPONSIVE */
+@media(max-width:768px){.nav-links,.nav-cta{display:none;}.burger{display:flex;}}
+@media(max-width:900px){.chart-panel{padding:14px;}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    📈 TradeAcademy <span class="logo-chip">PRO</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#live-charts">Live Charts</a></li>
+    <li><a href="#simulator">Simulator</a></li>
+    <li><a href="#currencies">Currencies</a></li>
+    <li><a href="#hints">Trading Hints</a></li>
+    <li><a href="#platforms">Platforms</a></li>
+    <li><a href="#guide">Guidance</a></li>
+  </ul>
+  <a href="#simulator" class="nav-cta">Practice Now</a>
+  <button class="burger" onclick="document.getElementById('mobNav').classList.toggle('open')" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="#live-charts">Live Charts</a>
+  <a href="#simulator">Simulator</a>
+  <a href="#currencies">Currencies</a>
+  <a href="#hints">Trading Hints</a>
+  <a href="#platforms">Platforms</a>
+  <a href="#guide">Full Guide</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-badge"><span class="live-dot"></span>Live Simulated Data — Updated Every Second</div>
+  <h1>Learn Trading.<br><span class="g">Master the Markets.</span></h1>
+  <p class="hero-sub">Interactive charts, real platform comparisons, multi-currency practice simulator, expert hints, and step-by-step guidance for stocks, forex, crypto, and commodities.</p>
+  <div class="hero-btns">
+    <a href="#live-charts" class="hb-fill">📊 View Live Charts</a>
+    <a href="#simulator" class="hb-ghost">🎮 Practice Trading</a>
+  </div>
+</div>
+
+<!-- LIVE TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<!-- ══ LIVE CHARTS ═════════════════════════════════════════════ -->
+<div class="section" id="live-charts">
+  <div class="section-head">
+    <h2>📊 Live Practice Charts</h2>
+    <div class="sh-line"></div>
+    <span class="sh-tag">Simulated Real-Time</span>
+  </div>
+
+  <!-- Platform Tabs -->
+  <div class="platform-tabs" id="platformTabs">
+    <button class="ptab active" onclick="switchPlatform('NYSE',this)">🇺🇸 NYSE</button>
+    <button class="ptab" onclick="switchPlatform('NASDAQ',this)">💻 NASDAQ</button>
+    <button class="ptab" onclick="switchPlatform('LSE',this)">🇬🇧 LSE</button>
+    <button class="ptab" onclick="switchPlatform('PSX',this)">🇵🇰 PSX</button>
+    <button class="ptab" onclick="switchPlatform('FOREX',this)">💱 Forex</button>
+    <button class="ptab" onclick="switchPlatform('CRYPTO',this)">🔐 Crypto</button>
+    <button class="ptab" onclick="switchPlatform('COMMODITIES',this)">🥇 Commodities</button>
+    <button class="ptab" onclick="switchPlatform('INDICES',this)">📈 Indices</button>
+  </div>
+
+  <!-- Asset Selector -->
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;" id="assetSelector"></div>
+
+  <!-- Main Chart -->
+  <div class="chart-panel">
+    <div class="chart-top">
+      <div class="chart-info">
+        <h3 id="chartTitle">AAPL — Apple Inc.</h3>
+        <div class="chart-price" id="chartPrice">$182.50</div>
+        <div class="chart-change up" id="chartChange">▲ +2.30 (+1.28%)</div>
+      </div>
+      <div>
+        <div class="chart-controls">
+          <button class="cc-btn active" onclick="setTimeframe('1D',this)">1D</button>
+          <button class="cc-btn" onclick="setTimeframe('1W',this)">1W</button>
+          <button class="cc-btn" onclick="setTimeframe('1M',this)">1M</button>
+          <button class="cc-btn" onclick="setTimeframe('3M',this)">3M</button>
+          <button class="cc-btn" onclick="setTimeframe('1Y',this)">1Y</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="cc-btn active" onclick="setChartType('line',this)" id="typeLinBtn">Line</button>
+          <button class="cc-btn" onclick="setChartType('bar',this)" id="typeBarBtn">Bar</button>
+          <button class="cc-btn" onclick="setChartType('area',this)" id="typeAreaBtn">Area</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="mainChart"></canvas>
+    </div>
+    <!-- Technical Indicators -->
+    <div class="indicators-row" id="indicatorsRow"></div>
+  </div>
+
+  <!-- Volume Chart -->
+  <div class="chart-panel">
+    <div class="chart-top">
+      <div class="chart-info"><h3>Volume Analysis</h3></div>
+    </div>
+    <div class="chart-canvas-wrap" style="height:160px;">
+      <canvas id="volumeChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRACTICE SIMULATOR ═════════════════════════════════════ -->
+<div class="section" id="simulator" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="section-head">
+    <h2>🎮 Trading Simulator</h2>
+    <div class="sh-line"></div>
+    <span class="sh-tag">Practice with Virtual Money</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" id="simLayout">
+    <div>
+      <div class="sim-panel">
+        <div class="sim-header">
+          <div>
+            <div style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:2px;">VIRTUAL BALANCE</div>
+            <div class="sim-balance" id="simBalance">$10,000.00</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--muted);font-family:var(--mono);">P&amp;L TODAY</div>
+            <div id="simPnL" style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--up);">+$0.00</div>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <div class="sim-group">
+            <label>Currency / Asset</label>
+            <select class="sim-select" id="simAsset">
+              <option value="AAPL">AAPL — Apple</option>
+              <option value="TSLA">TSLA — Tesla</option>
+              <option value="GOOGL">GOOGL — Google</option>
+              <option value="AMZN">AMZN — Amazon</option>
+              <option value="MSFT">MSFT — Microsoft</option>
+              <option value="EUR/USD">EUR/USD — Forex</option>
+              <option value="GBP/USD">GBP/USD — Forex</option>
+              <option value="USD/PKR">USD/PKR — Forex</option>
+              <option value="BTC/USD">BTC/USD — Crypto</option>
+              <option value="ETH/USD">ETH/USD — Crypto</option>
+              <option value="GOLD">GOLD — Commodity</option>
+              <option value="OIL">CRUDE OIL</option>
+              <option value="HUBCO">HUBCO — PSX</option>
+              <option value="OGDC">OGDC — PSX</option>
+            </select>
+          </div>
+          <div class="sim-group">
+            <label>Order Type</label>
+            <select class="sim-select" id="simOrderType">
+              <option value="market">Market Order</option>
+              <option value="limit">Limit Order</option>
+              <option value="stop">Stop Loss Order</option>
+            </select>
+          </div>
+          <div class="sim-group">
+            <label>Quantity / Lots</label>
+            <input type="number" class="sim-input" id="simQty" value="10" min="1">
+          </div>
+          <div class="sim-group">
+            <label>Current Price</label>
+            <input type="text" class="sim-input" id="simCurrentPrice" readonly style="cursor:default;">
+          </div>
+          <div class="sim-group">
+            <label>Stop Loss ($)</label>
+            <input type="number" class="sim-input" id="simSL" placeholder="Optional">
+          </div>
+          <div class="sim-group">
+            <label>Take Profit ($)</label>
+            <input type="number" class="sim-input" id="simTP" placeholder="Optional">
+          </div>
+        </div>
+
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-family:var(--mono);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span style="color:var(--muted);">Trade Value: <span id="tradeValue" style="color:var(--text);font-weight:600;">$0</span></span>
+          <span style="color:var(--muted);">Commission: <span style="color:var(--warn);font-weight:600;" id="commVal">$0.99</span></span>
+          <span style="color:var(--muted);">Available: <span id="availBal" style="color:var(--up);font-weight:600;">$10,000</span></span>
+        </div>
+
+        <div class="sim-btns">
+          <button class="sim-buy" onclick="placeTrade('BUY')">▲ BUY / LONG</button>
+          <button class="sim-sell" onclick="placeTrade('SELL')">▼ SELL / SHORT</button>
+        </div>
+        <button style="width:100%;padding:8px;background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--muted);font-family:var(--body);font-size:12px;cursor:pointer;" onclick="resetSimulator()">↺ Reset Simulator</button>
+      </div>
+    </div>
+
+    <div>
+      <!-- Mini chart for simulator -->
+      <div class="chart-panel" style="margin-bottom:14px;">
+        <div class="chart-canvas-wrap" style="height:200px;">
+          <canvas id="simChart"></canvas>
+        </div>
+      </div>
+      <!-- Trade Log -->
+      <div class="sim-panel">
+        <div class="trade-log">
+          <div class="trade-log-head">Trade History</div>
+          <div id="tradeLog"><div style="color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center;padding:20px;">No trades yet. Place your first trade!</div></div>
+        </div>
+        <!-- Open Positions -->
+        <div style="margin-top:14px;">
+          <div class="trade-log-head">Open Positions</div>
+          <div id="openPositions"><div style="color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center;padding:12px;">No open positions</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CURRENCY RATES ════════════════════════════════════════ -->
+<div class="section" id="currencies">
+  <div class="section-head">
+    <h2>💱 Live Currency Rates</h2>
+    <div class="sh-line"></div>
+    <span class="sh-tag">Simulated Rates</span>
+  </div>
+  <div class="currency-grid" id="currencyGrid"></div>
+</div>
+
+<!-- ══ TRADING HINTS ═════════════════════════════════════════ -->
+<div class="section" id="hints" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="section-head">
+    <h2>💡 Expert Trading Hints</h2>
+    <div class="sh-line"></div>
+    <span class="sh-tag">Professional Strategies</span>
+  </div>
+  <div class="hints-grid" id="hintsGrid"></div>
+</div>
+
+<!-- ══ TRADING GUIDE ═════════════════════════════════════════ -->
+<div class="section" id="guide">
+  <div class="section-head">
+    <h2>📖 Step-by-Step Trading Guide</h2>
+    <div class="sh-line"></div>
+    <span class="sh-tag">Complete Guidance</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;" id="guideGrid"></div>
+</div>
+
+<!-- ══ PLATFORM COMPARISON ═══════════════════════════════════ -->
+<div class="section" id="platforms" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="section-head">
+    <h2>🏦 Trading Platforms Comparison</h2>
+    <div class="sh-line"></div>
+    <span class="sh-tag">2026 Review</span>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="platform-table" id="platformTable"></table>
+  </div>
+</div>
+
+<!-- ══ TRADING GLOSSARY ══════════════════════════════════════ -->
+<div class="section" id="glossary">
+  <div class="section-head">
+    <h2>📚 Trading Glossary</h2>
+    <div class="sh-line"></div>
+    <span class="sh-tag">Key Terms</span>
+  </div>
+  <div class="glossary-grid" id="glossaryGrid"></div>
+</div>
+
+<!-- ══ NEWSLETTER ════════════════════════════════════════════ -->
+<div class="section">
+  <div class="nl-box">
+    <div>
+      <h2>Get <em>Daily</em> Market Insights</h2>
+      <p>Free trading signals, market analysis, new strategies, and platform updates — delivered to your inbox every morning before market open.</p>
+    </div>
+    <div class="nl-form">
+      <input type="email" class="nl-input" placeholder="your@email.com">
+      <input type="text" class="nl-input" placeholder="Your experience level (Beginner/Pro)">
+      <button class="nl-btn" onclick="this.textContent='✓ Subscribed! Check your email'">Subscribe Free — No Spam</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>📈 TradeAcademy Pro</h4>
+      <p>The most complete trading education and practice platform. Learn stocks, forex, crypto, and commodities with live simulated charts and expert guidance.</p>
+      <div class="disclaimer">⚠️ <strong>Disclaimer:</strong> All data is simulated for educational purposes only. This is NOT financial advice. Always consult a licensed financial advisor before real trading.</div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#live-charts">Live Charts</a></li>
+        <li><a href="#simulator">Practice Simulator</a></li>
+        <li><a href="#currencies">Currency Rates</a></li>
+        <li><a href="#hints">Trading Hints</a></li>
+        <li><a href="#guide">Trading Guide</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Markets</h4>
+      <ul>
+        <li><a href="#">NYSE &amp; NASDAQ</a></li>
+        <li><a href="#">London Stock Exchange</a></li>
+        <li><a href="#">Pakistan Stock Exchange</a></li>
+        <li><a href="#">Forex Markets</a></li>
+        <li><a href="#">Cryptocurrency</a></li>
+        <li><a href="#">Commodities</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Platforms Covered</h4>
+      <ul>
+        <li><a href="#">Interactive Brokers</a></li>
+        <li><a href="#">TD Ameritrade / thinkorswim</a></li>
+        <li><a href="#">MetaTrader 4 &amp; 5</a></li>
+        <li><a href="#">Robinhood</a></li>
+        <li><a href="#">eToro</a></li>
+        <li><a href="#">Binance &amp; Coinbase</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 TradeAcademy Pro — For Educational Use Only. All prices are simulated.</p>
+    <p>Made with ❤️ for traders worldwide</p>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface);border:1px solid var(--border2);color:var(--text);padding:10px 22px;border-radius:100px;font-size:13px;font-weight:500;z-index:2000;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 24px rgba(0,0,0,.4);"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   MARKET DATA SIMULATION
+═══════════════════════════════════════════════════ */
+const ASSETS = {
+  NYSE:   [{sym:'AAPL',name:'Apple Inc.',price:182.50},{sym:'JPM',name:'JPMorgan Chase',price:196.40},{sym:'WMT',name:'Walmart Inc.',price:168.20},{sym:'KO',name:'Coca-Cola Co.',price:62.80},{sym:'JNJ',name:'Johnson & Johnson',price:156.30}],
+  NASDAQ: [{sym:'TSLA',name:'Tesla Inc.',price:248.50},{sym:'NVDA',name:'NVIDIA Corp.',price:875.20},{sym:'META',name:'Meta Platforms',price:492.30},{sym:'AMZN',name:'Amazon.com',price:183.90},{sym:'GOOGL',name:'Alphabet Inc.',price:172.40}],
+  LSE:    [{sym:'HSBA',name:'HSBC Holdings',price:664.80},{sym:'BP',name:'BP Plc',price:498.20},{sym:'VOD',name:'Vodafone Group',price:72.30},{sym:'RIO',name:'Rio Tinto',price:5420.00},{sym:'SHEL',name:'Shell Plc',price:2708.00}],
+  PSX:    [{sym:'HUBCO',name:'Hub Power Co.',price:82.50},{sym:'OGDC',name:'Oil & Gas Dev.',price:164.30},{sym:'PSO',name:'Pakistan State Oil',price:312.70},{sym:'MCB',name:'MCB Bank',price:198.40},{sym:'LUCK',name:'Lucky Cement',price:887.00}],
+  FOREX:  [{sym:'EUR/USD',name:'Euro / US Dollar',price:1.0842},{sym:'GBP/USD',name:'Pound / US Dollar',price:1.2748},{sym:'USD/JPY',name:'US Dollar / Yen',price:149.82},{sym:'USD/PKR',name:'US Dollar / Rupee',price:278.50},{sym:'AUD/USD',name:'Australian Dollar',price:0.6521}],
+  CRYPTO: [{sym:'BTC/USD',name:'Bitcoin',price:67450.00},{sym:'ETH/USD',name:'Ethereum',price:3420.00},{sym:'BNB/USD',name:'Binance Coin',price:412.00},{sym:'SOL/USD',name:'Solana',price:184.50},{sym:'XRP/USD',name:'Ripple',price:0.5820}],
+  COMMODITIES:[{sym:'GOLD',name:'Gold Spot (oz)',price:2312.40},{sym:'SILVER',name:'Silver Spot (oz)',price:27.82},{sym:'OIL',name:'Crude Oil (bbl)',price:84.60},{sym:'NATGAS',name:'Natural Gas',price:2.48},{sym:'WHEAT',name:'Wheat Futures',price:548.75}],
+  INDICES:[{sym:'S&P500',name:'S&P 500 Index',price:5248.20},{sym:'DOW',name:'Dow Jones Industrial',price:38946.00},{sym:'NASDAQ100',name:'NASDAQ 100',price:18268.00},{sym:'FTSE100',name:'FTSE 100',price:8180.50},{sym:'KSE100',name:'KSE-100 Index',price:71842.00}],
+};
+
+const CURRENCIES = [
+  {pair:'USD/PKR',base:'🇺🇸',quote:'🇵🇰',rate:278.50,chg:+0.82,hi:279.20,lo:277.80},
+  {pair:'EUR/USD',base:'🇪🇺',quote:'🇺🇸',rate:1.0842,chg:-0.23,hi:1.0890,lo:1.0810},
+  {pair:'GBP/USD',base:'🇬🇧',quote:'🇺🇸',rate:1.2748,chg:+0.15,hi:1.2790,lo:1.2710},
+  {pair:'USD/JPY',base:'🇺🇸',quote:'🇯🇵',rate:149.82,chg:+0.64,hi:150.20,lo:149.40},
+  {pair:'AUD/USD',base:'🇦🇺',quote:'🇺🇸',rate:0.6521,chg:-0.18,hi:0.6548,lo:0.6498},
+  {pair:'USD/CAD',base:'🇺🇸',quote:'🇨🇦',rate:1.3642,chg:+0.09,hi:1.3680,lo:1.3610},
+  {pair:'USD/CHF',base:'🇺🇸',quote:'🇨🇭',rate:0.9024,chg:-0.05,hi:0.9050,lo:0.9000},
+  {pair:'EUR/GBP',base:'🇪🇺',quote:'🇬🇧',rate:0.8506,chg:+0.12,hi:0.8530,lo:0.8480},
+  {pair:'BTC/USD',base:'₿',quote:'🇺🇸',rate:67450.00,chg:+3.20,hi:68200,lo:66800},
+  {pair:'ETH/USD',base:'Ξ',quote:'🇺🇸',rate:3420.00,chg:+1.85,hi:3490,lo:3380},
+  {pair:'SAR/PKR',base:'🇸🇦',quote:'🇵🇰',rate:74.28,chg:+0.22,hi:74.50,lo:73.90},
+  {pair:'AED/PKR',base:'🇦🇪',quote:'🇵🇰',rate:75.82,chg:+0.18,hi:76.10,lo:75.60},
+];
+
+/* Generate price history */
+function genPriceHistory(basePrice, points=60, volatility=0.015){
+  const data=[];let price=basePrice*(0.85+Math.random()*.1);
+  for(let i=0;i<points;i++){
+    price*=(1+(Math.random()-.48)*volatility);
+    data.push(parseFloat(price.toFixed(4)));
+  }
+  return data;
+}
+
+/* Generate OHLC labels */
+function genLabels(points,tf='1D'){
+  const now=new Date();const labels=[];
+  for(let i=points-1;i>=0;i--){
+    const d=new Date(now-i*{1:60000,7:420000,30:1800000,90:5400000,365:21600000}[points]||60000);
+    if(tf==='1D') labels.push(d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    else labels.push(d.toLocaleDateString([],{month:'short',day:'numeric'}));
+  }
+  return labels;
+}
+
+/* ── State ── */
+let currentPlatform='NYSE';
+let currentAsset=ASSETS.NYSE[0];
+let priceHistory=genPriceHistory(currentAsset.price);
+let priceLabels=genLabels(60,'1D');
+let currentTimeframe='1D';
+let currentChartType='line';
+let mainChart=null,volumeChart=null,simChart=null;
+let simBalance=10000;
+let startBalance=10000;
+let trades=[];
+let openPositions=[];
+let assetPrices={};
+
+/* init asset prices */
+Object.values(ASSETS).flat().forEach(a=>assetPrices[a.sym]=a.price);
+
+/* ── TICKER ── */
+function buildTicker(){
+  const all=Object.values(ASSETS).flat().slice(0,24);
+  const html=all.map(a=>{
+    const chg=((Math.random()-.45)*.03*a.price);
+    const pct=(chg/a.price*100).toFixed(2);
+    const cls=chg>=0?'up':'down';
+    const arr=chg>=0?'▲':'▼';
+    return `<div class="tick-item"><span class="tick-sym">${a.sym}</span><span class="tick-price">${a.price<10?a.price.toFixed(4):a.price.toFixed(2)}</span><span class="tick-chg ${cls}">${arr}${Math.abs(pct)}%</span></div>`;
+  }).join('');
+  const t=document.getElementById('tickerTrack');
+  t.innerHTML=html+html;
+}
+
+/* ── CHARTS ── */
+function getChartColors(data){
+  const up='rgba(0,217,126,';const dn='rgba(255,71,87,';
+  const first=data[0],last=data[data.length-1];
+  return last>=first?{border:up+'1)',bg:up+'0.08)',point:up+'1)'}:{border:dn+'1)',bg:dn+'0.08)',point:dn+'1)'};
+}
+
+function createMainChart(){
+  const ctx=document.getElementById('mainChart').getContext('2d');
+  if(mainChart) mainChart.destroy();
+  const cols=getChartColors(priceHistory);
+  mainChart=new Chart(ctx,{
+    type:currentChartType==='bar'?'bar':'line',
+    data:{
+      labels:priceLabels,
+      datasets:[{
+        label:currentAsset.sym,
+        data:priceHistory,
+        borderColor:cols.border,
+        backgroundColor:currentChartType==='area'?cols.bg:cols.bg,
+        borderWidth:2,
+        pointRadius:0,
+        pointHoverRadius:4,
+        fill:currentChartType==='area',
+        tension:.3,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,
+        callbacks:{label:ctx=>`${ctx.dataset.label}: ${currentAsset.price<10?ctx.parsed.y.toFixed(4):ctx.parsed.y.toFixed(2)}`}}},
+      scales:{
+        x:{grid:{color:' rgba(255,255,255,0.04)'},ticks:{color:'#7A859E',font:{size:10,family:'JetBrains Mono'},maxTicksLimit:10}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A859E',font:{size:10,family:'JetBrains Mono'},callback:v=>v<10?v.toFixed(4):v.toFixed(2)},position:'right'},
+      },
+      interaction:{intersect:false,mode:'nearest'},
+    }
+  });
+}
+
+function createVolumeChart(){
+  const ctx=document.getElementById('volumeChart').getContext('2d');
+  if(volumeChart) volumeChart.destroy();
+  const vols=priceHistory.map(()=>Math.floor(Math.random()*5000000+500000));
+  const colors=priceHistory.map((p,i)=>i>0&&p>=priceHistory[i-1]?'rgba(0,217,126,0.6)':'rgba(255,71,87,0.6)');
+  volumeChart=new Chart(ctx,{type:'bar',data:{labels:priceLabels,datasets:[{data:vols,backgroundColor:colors,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#7A859E',font:{size:10},callback:v=>v>1000000?`${(v/1000000).toFixed(1)}M`:v}}}}});
+}
+
+function createSimChart(){
+  const ctx=document.getElementById('simChart').getContext('2d');
+  if(simChart) simChart.destroy();
+  const data=genPriceHistory(assetPrices[document.getElementById('simAsset').value]||182,40,.012);
+  const cols=getChartColors(data);
+  simChart=new Chart(ctx,{type:'line',data:{labels:Array.from({length:40},(_,i)=>`${i}`),datasets:[{data,borderColor:cols.border,backgroundColor:cols.bg,borderWidth:1.5,pointRadius:0,fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
+}
+
+/* update indicators */
+function updateIndicators(){
+  const prices=priceHistory;const n=prices.length;
+  const last=prices[n-1];const prev=prices[n-2];
+  const sma20=prices.slice(-20).reduce((s,v)=>s+v,0)/20;
+  const sma50=prices.slice(-50).reduce((s,v)=>s+v,0)/50;
+  const ema12=last;
+  const diff=last-sma20;const rsi=Math.min(100,Math.max(0,50+(diff/last)*500)).toFixed(1);
+  const vol=Math.abs(((prices.slice(-5).reduce((s,v)=>s+v,0)/5)-last)/last*100).toFixed(2);
+  const macd=((sma20-sma50)).toFixed(4);
+  const bb_up=(sma20*1.02).toFixed(2);const bb_lo=(sma20*0.98).toFixed(2);
+  const indicators=[
+    {label:'RSI (14)',value:rsi,color:rsi<30?'var(--up)':rsi>70?'var(--down)':'var(--warn)'},
+    {label:'SMA (20)',value:sma20<10?sma20.toFixed(4):sma20.toFixed(2),color:'var(--blue)'},
+    {label:'SMA (50)',value:sma50<10?sma50.toFixed(4):sma50.toFixed(2),color:'var(--purple)'},
+    {label:'MACD',value:macd,color:parseFloat(macd)>=0?'var(--up)':'var(--down)'},
+    {label:'BB Upper',value:bb_up,color:'var(--muted)'},
+    {label:'BB Lower',value:bb_lo,color:'var(--muted)'},
+    {label:'Volatility',value:`${vol}%`,color:'var(--warn)'},
+    {label:'Signal',value:rsi<40?'BUY':rsi>65?'SELL':'HOLD',color:rsi<40?'var(--up)':rsi>65?'var(--down)':'var(--warn)'},
+  ];
+  document.getElementById('indicatorsRow').innerHTML=indicators.map(ind=>`<div class="ind-card"><div class="ind-label">${ind.label}</div><div class="ind-value" style="color:${ind.color}">${ind.value}</div></div>`).join('');
+}
+
+function updateChartTitle(){
+  const last=priceHistory[priceHistory.length-1];
+  const prev=priceHistory[priceHistory.length-2];
+  const chg=(last-prev).toFixed(4);const pct=((last-prev)/prev*100).toFixed(2);
+  const isUp=chg>=0;
+  document.getElementById('chartTitle').textContent=`${currentAsset.sym} — ${currentAsset.name}`;
+  document.getElementById('chartPrice').textContent=last<10?`${last.toFixed(4)}`:`$${last.toFixed(2)}`;
+  document.getElementById('chartChange').textContent=`${isUp?'▲':'▼'} ${isUp?'+':''}${chg} (${isUp?'+':''}${pct}%)`;
+  document.getElementById('chartChange').className=`chart-change ${isUp?'up':'down'}`;
+}
+
+function switchPlatform(p,el){
+  currentPlatform=p;
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentAsset=ASSETS[p][0];
+  priceHistory=genPriceHistory(currentAsset.price);
+  priceLabels=genLabels(60,currentTimeframe);
+  buildAssetSelector();
+  createMainChart();createVolumeChart();
+  updateChartTitle();updateIndicators();
+}
+
+function buildAssetSelector(){
+  const sel=document.getElementById('assetSelector');
+  sel.innerHTML=ASSETS[currentPlatform].map((a,i)=>`<button class="cc-btn ${i===0?'active':''}" onclick="selectAsset('${a.sym}',this)">${a.sym}</button>`).join('');
+}
+
+function selectAsset(sym,el){
+  document.querySelectorAll('#assetSelector .cc-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentAsset=Object.values(ASSETS).flat().find(a=>a.sym===sym)||currentAsset;
+  priceHistory=genPriceHistory(currentAsset.price);
+  createMainChart();createVolumeChart();
+  updateChartTitle();updateIndicators();
+}
+
+function setTimeframe(tf,el){
+  document.querySelectorAll('.chart-controls .cc-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');currentTimeframe=tf;
+  const pts={1:60,7:84,30:60,90:90,365:60}[tf.replace('D','').replace('W','').replace('M','').replace('Y','')]||60;
+  priceHistory=genPriceHistory(currentAsset.price,pts);
+  priceLabels=genLabels(pts,tf);
+  createMainChart();createVolumeChart();updateIndicators();
+}
+
+function setChartType(t,el){
+  currentChartType=t;createMainChart();
+}
+
+/* ── PRICE ANIMATION ── */
+function animatePrices(){
+  priceHistory.push(priceHistory[priceHistory.length-1]*(1+(Math.random()-.49)*.008));
+  priceHistory.shift();priceLabels.push(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));priceLabels.shift();
+  if(mainChart){mainChart.data.labels=priceLabels;mainChart.data.datasets[0].data=priceHistory;const cols=getChartColors(priceHistory);mainChart.data.datasets[0].borderColor=cols.border;mainChart.data.datasets[0].backgroundColor=cols.bg;mainChart.update('quiet');}
+  updateChartTitle();updateIndicators();
+  // update sim chart
+  const simAssetSym=document.getElementById('simAsset').value;
+  const simPrice=assetPrices[simAssetSym]||182;
+  assetPrices[simAssetSym]=simPrice*(1+(Math.random()-.49)*.006);
+  document.getElementById('simCurrentPrice').value=assetPrices[simAssetSym]<10?assetPrices[simAssetSym].toFixed(4):`$${assetPrices[simAssetSym].toFixed(2)}`;
+  updateTradeValue();updateOpenPositionsPnL();updateCurrencyGrid();
+}
+
+/* ── SIMULATOR ── */
+function updateTradeValue(){
+  const qty=parseInt(document.getElementById('simQty').value)||0;
+  const sym=document.getElementById('simAsset').value;
+  const price=assetPrices[sym]||0;
+  const val=qty*price;
+  document.getElementById('tradeValue').textContent=`$${val.toFixed(2)}`;
+  document.getElementById('commVal').textContent=`$${Math.max(.99,(val*.001)).toFixed(2)}`;
+  document.getElementById('availBal').textContent=`$${simBalance.toFixed(2)}`;
+}
+document.getElementById('simQty').addEventListener('input',updateTradeValue);
+document.getElementById('simAsset').addEventListener('change',()=>{createSimChart();updateTradeValue();});
+
+function placeTrade(dir){
+  const sym=document.getElementById('simAsset').value;
+  const qty=parseInt(document.getElementById('simQty').value)||0;
+  const price=assetPrices[sym]||182;
+  const cost=qty*price;
+  const comm=Math.max(.99,cost*.001);
+  if(cost+comm>simBalance){showToast('❌ Insufficient balance!');return;}
+  if(qty<=0){showToast('⚠️ Enter a valid quantity');return;}
+  simBalance-=(comm);
+  const trade={id:Date.now(),sym,dir,qty,price:parseFloat(price.toFixed(4)),cost,comm,time:new Date().toLocaleTimeString(),sl:parseFloat(document.getElementById('simSL').value)||null,tp:parseFloat(document.getElementById('simTP').value)||null,open:true};
+  trades.unshift(trade);
+  openPositions.unshift({...trade});
+  updateSimUI();
+  showToast(`✅ ${dir} ${qty}x ${sym} @ ${price<10?price.toFixed(4):'$'+price.toFixed(2)}`);
+}
+
+function closeTrade(id){
+  const pos=openPositions.find(p=>p.id===id);if(!pos) return;
+  const currentPrice=assetPrices[pos.sym]||pos.price;
+  const pnl=(pos.dir==='BUY'?1:-1)*(currentPrice-pos.price)*pos.qty;
+  simBalance+=pos.cost+pnl;
+  openPositions=openPositions.filter(p=>p.id!==id);
+  const t=trades.find(t=>t.id===id);if(t){t.open=false;t.pnl=pnl;t.closePrice=currentPrice;}
+  updateSimUI();
+  showToast(`${pnl>=0?'✅':'❌'} Trade closed: P&L ${pnl>=0?'+':''}$${pnl.toFixed(2)}`);
+}
+
+function updateOpenPositionsPnL(){
+  openPositions.forEach(pos=>{
+    const cp=assetPrices[pos.sym]||pos.price;
+    pos.pnl=(pos.dir==='BUY'?1:-1)*(cp-pos.price)*pos.qty;
+  });
+  updateSimUI();
+}
+
+function updateSimUI(){
+  const totalPnL=openPositions.reduce((s,p)=>s+(p.pnl||0),0)+trades.filter(t=>!t.open&&t.pnl).reduce((s,t)=>s+t.pnl,0);
+  document.getElementById('simBalance').textContent=`$${simBalance.toFixed(2)}`;
+  document.getElementById('simPnL').textContent=`${totalPnL>=0?'+':''}$${totalPnL.toFixed(2)}`;
+  document.getElementById('simPnL').style.color=totalPnL>=0?'var(--up)':'var(--down)';
+
+  const log=document.getElementById('tradeLog');
+  const closed=trades.filter(t=>!t.open);
+  log.innerHTML=closed.length?closed.slice(0,15).map(t=>`
+    <div class="trade-entry">
+      <span class="te-sym" style="color:${t.dir==='BUY'?'var(--up)':'var(--down)'}">${t.dir} ${t.sym}</span>
+      <span style="color:var(--muted)">${t.qty}x</span>
+      <span style="color:var(--muted)">${t.price<10?t.price.toFixed(4):'$'+t.price.toFixed(2)}</span>
+      <span class="te-pnl" style="color:${(t.pnl||0)>=0?'var(--up)':'var(--down)'}">${(t.pnl||0)>=0?'+':''}$${(t.pnl||0).toFixed(2)}</span>
+    </div>`).join(''):'<div style="color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center;padding:16px;">No closed trades yet</div>';
+
+  const opEl=document.getElementById('openPositions');
+  opEl.innerHTML=openPositions.length?openPositions.map(p=>`
+    <div class="trade-entry" style="grid-template-columns:1fr auto auto auto auto;">
+      <span class="te-sym" style="color:${p.dir==='BUY'?'var(--up)':'var(--down)'}">${p.dir} ${p.sym}</span>
+      <span style="color:var(--muted)">${p.qty}x</span>
+      <span style="color:var(--muted)">${p.price<10?p.price.toFixed(4):'$'+p.price.toFixed(2)}</span>
+      <span class="te-pnl" style="color:${(p.pnl||0)>=0?'var(--up)':'var(--down)'}">${(p.pnl||0)>=0?'+':''}$${(p.pnl||0).toFixed(2)}</span>
+      <button onclick="closeTrade(${p.id})" style="background:var(--down);color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:10px;cursor:pointer;">CLOSE</button>
+    </div>`).join(''):'<div style="color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center;padding:12px;">No open positions</div>';
+}
+
+function resetSimulator(){
+  simBalance=10000;startBalance=10000;trades=[];openPositions=[];
+  document.getElementById('simPnL').textContent='$0.00';
+  updateSimUI();showToast('↺ Simulator reset to $10,000');
+}
+
+/* ── CURRENCY GRID ── */
+function updateCurrencyGrid(){
+  const grid=document.getElementById('currencyGrid');
+  grid.innerHTML=CURRENCIES.map(c=>{
+    const chg=(Math.random()-.49)*.1;c.rate*=(1+chg*.001);
+    const chgStr=c.chg>=0?`▲ +${Math.abs(c.chg).toFixed(2)}%`:`▼ -${Math.abs(c.chg).toFixed(2)}%`;
+    const pct=Math.min(95,Math.max(5,50+(c.chg*5)));
+    const rateStr=c.rate>100?c.rate.toFixed(2):c.rate<10?c.rate.toFixed(4):c.rate.toFixed(4);
+    return `<div class="curr-card">
+      <div class="curr-header"><span class="curr-pair">${c.pair}</span><span class="curr-flag">${c.base}→${c.quote}</span></div>
+      <div class="curr-rate">${rateStr}</div>
+      <div class="curr-change ${c.chg>=0?'up':'down'}">${chgStr}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:6px;">
+        <span>H: ${c.hi}</span><span>L: ${c.lo}</span>
+      </div>
+      <div class="curr-bar"><div class="curr-fill" style="width:${pct}%;background:${c.chg>=0?'var(--up)':'var(--down)'}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ── HINTS ── */
+const HINTS=[
+  {num:'HINT 01',title:'Buy Low, Sell High — but Know When',text:'The oldest rule in trading. Study support and resistance levels. Buy near strong support with a stop-loss below it. Do not chase rallies — wait for pullbacks.',tag:'BEGINNER',color:'var(--up)',bg:'rgba(0,217,126,.1)'},
+  {num:'HINT 02',title:'Always Use Stop-Loss Orders',text:'Never enter a trade without a stop-loss. Risk only 1-2% of your total capital per trade. This protects your account from catastrophic losses in volatile markets.',tag:'RISK MGMT',color:'var(--down)',bg:'rgba(255,71,87,.1)'},
+  {num:'HINT 03',title:'Risk-to-Reward Ratio',text:'Only take trades where potential profit is at least 2x the potential loss. A 1:2 R:R ratio means even winning 40% of trades keeps you profitable long-term.',tag:'STRATEGY',color:'var(--blue)',bg:'rgba(59,142,255,.1)'},
+  {num:'HINT 04',title:'Trend is Your Friend',text:'Trade in the direction of the dominant trend. Use the 200-day SMA as your trend filter — price above it signals an uptrend; below signals a downtrend.',tag:'TECHNICAL',color:'var(--purple)',bg:'rgba(139,92,246,.1)'},
+  {num:'HINT 05',title:'Volume Confirms Price Movement',text:'A price breakout on high volume is reliable. A breakout on low volume is a potential false breakout. Always check volume before entering a breakout trade.',tag:'TECHNICAL',color:'var(--cyan)',bg:'rgba(6,199,208,.1)'},
+  {num:'HINT 06',title:'Diversify Across Markets',text:'Don\'t put all capital in one asset or market. Spread trades across stocks, forex, commodities, and crypto to reduce sector-specific risks.',tag:'PORTFOLIO',color:'var(--warn)',bg:'rgba(255,179,0,.1)'},
+  {num:'HINT 07',title:'Control Your Emotions',text:'Fear and greed are the biggest enemies of traders. Stick to your trading plan. Never revenge trade after a loss. Take profits at your target, not when you\'re scared.',tag:'PSYCHOLOGY',color:'var(--up)',bg:'rgba(0,217,126,.1)'},
+  {num:'HINT 08',title:'Use RSI to Find Overbought/Oversold',text:'RSI below 30 = oversold (potential buy). RSI above 70 = overbought (potential sell). Combine with trend direction for higher accuracy signals.',tag:'INDICATOR',color:'var(--blue)',bg:'rgba(59,142,255,.1)'},
+  {num:'HINT 09',title:'Trade the News Carefully',text:'Major economic events (Fed announcements, earnings, CPI data) create extreme volatility. Either avoid trading 1 hour before/after, or widen your stop-loss significantly.',tag:'FUNDAMENTAL',color:'var(--down)',bg:'rgba(255,71,87,.1)'},
+  {num:'HINT 10',title:'Keep a Trading Journal',text:'Log every trade — entry price, reason, outcome, and emotion. Review weekly. This single habit separates consistently profitable traders from losers.',tag:'HABIT',color:'var(--purple)',bg:'rgba(139,92,246,.1)'},
+  {num:'HINT 11',title:'Learn Candlestick Patterns',text:'Doji = indecision. Hammer = bullish reversal. Shooting star = bearish reversal. Engulfing patterns at key levels are highly reliable entry signals.',tag:'TECHNICAL',color:'var(--cyan)',bg:'rgba(6,199,208,.1)'},
+  {num:'HINT 12',title:'Position Sizing is Everything',text:'Use the formula: Position Size = (Account Risk %) × Balance ÷ (Entry − Stop Loss). Never risk more than 2% of account on any single trade.',tag:'RISK MGMT',color:'var(--warn)',bg:'rgba(255,179,0,.1)'},
+];
+
+function buildHints(){
+  document.getElementById('hintsGrid').innerHTML=HINTS.map(h=>`
+    <div class="hint-card" style="--card-accent:${h.color}">
+      <div class="hint-num">${h.num}</div>
+      <div class="hint-title">${h.title}</div>
+      <div class="hint-text">${h.text}</div>
+      <span class="hint-tag" style="background:${h.bg};color:${h.color}">${h.tag}</span>
+    </div>`).join('');
+}
+
+/* ── GUIDE ── */
+const GUIDE=[
+  {step:'STEP 1',title:'Understand the Basics',icon:'📚',text:'Before trading, learn what stocks, forex, and crypto are. Understand how markets work — buyers vs sellers, bid/ask spread, liquidity, and market hours. Study for at least 2-4 weeks before risking any money.',items:['What is a stock?','How does forex work?','Understanding bid/ask','Market vs limit orders']},
+  {step:'STEP 2',title:'Choose Your Platform',icon:'🖥️',text:'Select a regulated, reputable platform that matches your market. Beginners should start with platforms that have demo accounts. Verify regulations (SEC, FCA, SECP for Pakistan).',items:['Interactive Brokers (Stocks)','MetaTrader 4/5 (Forex)','Binance/Coinbase (Crypto)','TD Ameritrade (Stocks/Options)']},
+  {step:'STEP 3',title:'Practice with Demo Account',icon:'🎮',text:'Every major platform offers a free demo account with virtual money. Trade for at least 30-60 days on demo before using real money. Track your performance and refine your strategy.',items:['Set up demo account','Practice for 30-60 days','Track win rate & P&L','Document your strategies']},
+  {step:'STEP 4',title:'Develop Your Strategy',icon:'📊',text:'Choose between technical analysis (chart patterns, indicators) and fundamental analysis (company earnings, economic data). Most successful traders combine both.',items:['Support & resistance levels','Trend following strategy','Mean reversion strategy','News-based trading']},
+  {step:'STEP 5',title:'Risk Management',icon:'🛡️',text:'This is the most important skill. Set maximum daily loss limits (e.g. 3% of account). Never risk more than 1-2% per trade. Use stop-loss orders on every single trade without exception.',items:['Set daily loss limit','1-2% risk per trade','Always use stop-loss','Calculate position size']},
+  {step:'STEP 6',title:'Start Small with Real Money',icon:'💰',text:'Begin with the minimum deposit. Trade the smallest position sizes available. Focus on not losing, not on making big profits. Build consistency before scaling up.',items:['Start with minimum deposit','Trade 1 micro lot (Forex)','Buy 1-5 shares (Stocks)','Review weekly results']},
+];
+
+function buildGuide(){
+  document.getElementById('guideGrid').innerHTML=GUIDE.map(g=>`
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--blue);margin-bottom:6px;">${g.step}</div>
+      <div style="font-size:22px;margin-bottom:8px;">${g.icon}</div>
+      <div style="font-family:var(--display);font-size:16px;font-weight:700;margin-bottom:10px;">${g.title}</div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:12px;">${g.text}</p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;">
+        ${g.items.map(i=>`<li style="display:flex;align-items:center;gap:8px;font-size:12px;"><span style="color:var(--blue);">→</span>${i}</li>`).join('')}
+      </ul>
+    </div>`).join('');
+}
+
+/* ── PLATFORM TABLE ── */
+const PLATFORMS=[
+  {name:'Interactive Brokers',sub:'IBKR',stocks:'✓',forex:'✓',crypto:'✗',crypto2:'Limited',fee:'Low',feeClass:'fee-low',min:'$0',rating:'★★★★★',reg:'SEC/FCA',demo:'✓',mobile:'✓'},
+  {name:'TD Ameritrade',sub:'thinkorswim',stocks:'✓',forex:'✓',crypto:'✗',crypto2:'No',fee:'$0',feeClass:'fee-low',min:'$0',rating:'★★★★★',reg:'FINRA/SEC',demo:'✓',mobile:'✓'},
+  {name:'MetaTrader 4/5',sub:'MT4/MT5',stocks:'Limited',forex:'✓',crypto:'✓',crypto2:'Via broker',fee:'Spread',feeClass:'fee-med',min:'$50-200',rating:'★★★★☆',reg:'Broker-dependent',demo:'✓',mobile:'✓'},
+  {name:'eToro',sub:'Social Trading',stocks:'✓',forex:'✓',crypto:'✓',crypto2:'Full',fee:'Spread',feeClass:'fee-med',min:'$50',rating:'★★★★☆',reg:'FCA/CySEC',demo:'✓',mobile:'✓'},
+  {name:'Robinhood',sub:'US Only',stocks:'✓',forex:'✗',crypto:'✓',crypto2:'Basic',fee:'$0',feeClass:'fee-low',min:'$1',rating:'★★★☆☆',reg:'FINRA/SEC',demo:'✗',mobile:'✓'},
+  {name:'Binance',sub:'Crypto Exchange',stocks:'✗',forex:'✗',crypto:'✓',crypto2:'Full',fee:'0.1%',feeClass:'fee-low',min:'$10',rating:'★★★★☆',reg:'Varies',demo:'✓',mobile:'✓'},
+  {name:'Coinbase',sub:'US Regulated',stocks:'✗',forex:'✗',crypto:'✓',crypto2:'Full',fee:'0.5%',feeClass:'fee-med',min:'$2',rating:'★★★★☆',reg:'FinCEN',demo:'✗',mobile:'✓'},
+  {name:'Zerodha',sub:'India',stocks:'✓',forex:'Limited',crypto:'✗',crypto2:'No',fee:'₹20/trade',feeClass:'fee-low',min:'₹0',rating:'★★★★☆',reg:'SEBI',demo:'✗',mobile:'✓'},
+  {name:'MCB / HBL Invest',sub:'Pakistan PSX',stocks:'✓',forex:'✗',crypto:'✗',crypto2:'No',fee:'0.15%',feeClass:'fee-med',min:'PKR 5000',rating:'★★★☆☆',reg:'SECP/PSX',demo:'✗',mobile:'✓'},
+  {name:'Trading 212',sub:'EU & UK',stocks:'✓',forex:'✓',crypto:'✓',crypto2:'Limited',fee:'$0',feeClass:'fee-low',min:'$1',rating:'★★★★☆',reg:'FCA',demo:'✓',mobile:'✓'},
+];
+
+function buildPlatformTable(){
+  const t=document.getElementById('platformTable');
+  t.innerHTML=`<thead><tr><th>Platform</th><th>Stocks</th><th>Forex</th><th>Crypto</th><th>Min Deposit</th><th>Fees</th><th>Demo</th><th>Regulation</th><th>Rating</th></tr></thead><tbody>${PLATFORMS.map(p=>`<tr><td><div class="plat-name">${p.name}<small>${p.sub}</small></div></td><td>${p.stocks==='✓'?`<span class="check">✓</span>`:`<span style="color:var(--muted)">${p.stocks}</span>`}</td><td>${p.forex==='✓'?`<span class="check">✓</span>`:`<span style="color:var(--muted)">${p.forex}</span>`}</td><td>${p.crypto2}</td><td style="font-family:var(--mono);font-size:12px;">${p.min}</td><td><span class="fee-pill ${p.feeClass}">${p.fee}</span></td><td>${p.demo==='✓'?`<span class="check">✓</span>`:`<span class="cross">✗</span>`}</td><td style="font-size:11px;color:var(--muted);">${p.reg}</td><td class="rating-stars">${p.rating}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ── GLOSSARY ── */
+const GLOSSARY=[
+  {term:'Bull Market',def:'A market trending upward. Asset prices are rising 20%+ from recent lows. Investors are optimistic. Best time to hold long positions.'},
+  {term:'Bear Market',def:'A market trending downward. Asset prices fall 20%+ from recent highs. Fear dominates. Ideal for short-selling or cash positions.'},
+  {term:'Stop-Loss',def:'An automatic order that closes your trade when price reaches a set level, preventing further losses. Always use one.'},
+  {term:'Take Profit',def:'An order that automatically closes your trade when it hits your profit target. Removes emotion from the exit decision.'},
+  {term:'Leverage',def:'Borrowing from broker to trade larger positions. 10:1 leverage means $100 controls $1,000. Amplifies both profits AND losses.'},
+  {term:'Pip / Point',def:'The smallest unit of price movement. In forex, 1 pip = 0.0001. In stocks, 1 point = $1. Used to measure gains and losses.'},
+  {term:'Spread',def:'The difference between the buy price (ask) and sell price (bid). The broker\'s profit margin. Wider spread = higher trading cost.'},
+  {term:'Margin',def:'The deposit required to open a leveraged position. If margin runs out, broker closes your trades (margin call).'},
+  {term:'Short Selling',def:'Selling an asset you don\'t own, expecting price to fall. You buy it back cheaper later. Profits from declining prices.'},
+  {term:'Candlestick',def:'A chart representation showing open, high, low, and close prices. Green = price went up. Red = price went down.'},
+  {term:'Moving Average',def:'Average price over a set period. Smooths price data to identify trends. 200 SMA is the most important long-term trend indicator.'},
+  {term:'RSI',def:'Relative Strength Index. Measures if asset is overbought (>70) or oversold (<30). Used to find potential reversal points.'},
+  {term:'P&L',def:'Profit and Loss. The financial result of your trades. Calculated as: (Sell Price − Buy Price) × Quantity.'},
+  {term:'Lot Size',def:'Standard unit of trade size in forex. 1 standard lot = 100,000 units. 1 mini lot = 10,000. 1 micro lot = 1,000.'},
+  {term:'IPO',def:'Initial Public Offering. When a private company sells shares to the public for the first time on a stock exchange.'},
+  {term:'Dividend',def:'Regular cash payment made by profitable companies to shareholders. Measured as dividend yield (annual dividend ÷ stock price × 100).'},
+  {term:'Market Cap',def:'Total market value of a company = Share Price × Total Shares Outstanding. Classifies stocks as small, mid, or large cap.'},
+  {term:'Volume',def:'Number of shares or contracts traded in a period. High volume confirms price moves. Low volume signals weak moves.'},
+];
+
+function buildGlossary(){
+  document.getElementById('glossaryGrid').innerHTML=GLOSSARY.map(g=>`
+    <div class="gloss-card">
+      <div class="gloss-term">${g.term}</div>
+      <div class="gloss-def">${g.def}</div>
+    </div>`).join('');
+}
+
+/* ── TOAST ── */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(60px)';},2800);
+}
+
+/* ── INIT ── */
+buildTicker();
+buildAssetSelector();
+buildHints();
+buildGuide();
+buildPlatformTable();
+buildGlossary();
+updateCurrencyGrid();
+updateTradeValue();
+document.getElementById('simCurrentPrice').value=`$${assetPrices['AAPL'].toFixed(2)}`;
+
+// Init charts after DOM ready
+setTimeout(()=>{
+  createMainChart();
+  createVolumeChart();
+  createSimChart();
+  updateChartTitle();
+  updateIndicators();
+},100);
+
+// Live price updates every 2s
+setInterval(animatePrices,2000);
+// Sim chart refresh every 5s
+setInterval(createSimChart,5000);
+
+// Responsive sim layout
+function checkSimLayout(){
+  const sl=document.getElementById('simLayout');
+  if(window.innerWidth<768) sl.style.gridTemplateColumns='1fr';
+  else sl.style.gridTemplateColumns='1fr 1fr';
+}
+checkSimLayout();
+window.addEventListener('resize',checkSimLayout);
+</script>
+</body>
+</html>
